@@ -1,4 +1,4 @@
-module Day01.Mod where
+module DayXX.Mod where
 
 import PseudoMacros (__FILE__)
 import Utils.Mod (getInputFile, readInput)
