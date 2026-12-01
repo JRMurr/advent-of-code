@@ -1,0 +1,14 @@
+{
+    "cSpell.words": [
+        "assocs",
+        "concat",
+        "eval",
+        "fmap",
+        "foldl",
+        "mult",
+        "tuplify",
+        "uncons",
+        "unwords"
+    ],
+    "editor.formatOnSave": true
+}
