@@ -1,0 +1,79 @@
+cabal-version:      2.4
+name:               adventOfCode2021
+version:            0.1.0.0
+
+-- A short (one-line) description of the package.
+-- synopsis:
+
+-- A longer description of the package.
+-- description:
+
+-- A URL where users can report bugs.
+-- bug-reports:
+
+-- The license under which the package is released.
+-- license:
+author:             John Murray
+maintainer:         5672686+JRMurr@users.noreply.github.com
+
+-- A copyright notice.
+-- copyright:
+-- category:
+extra-source-files: CHANGELOG.md
+
+executable adventOfCode2021
+    main-is:          Main.hs
+
+    -- Modules included in this executable, other than Main.
+    other-modules:
+        Day25.Mod
+        Day24.Mod
+        Day23.Mod
+        Day22.Mod
+        Day21.Mod
+        Day20.Mod
+        Day19.Mod
+        Day18.Mod
+        Day17.Mod
+        Day16.Mod
+        Day15.Mod
+        Day14.Mod
+        Day13.Mod
+        Day12.Mod
+        Day11.Mod
+        Day10.Mod
+        Day09.Mod
+        Day08.Mod
+        Day07.Mod
+        Day06.Mod
+        Day05.Mod
+        Day04.Mod
+        Day03.Mod
+        Day02.Mod
+        Day01.Mod
+        Utils.AStar
+        Utils.Mod
+        Utils.Coords
+
+    -- LANGUAGE extensions used by modules in this package.
+    -- other-extensions:
+    build-depends:
+        base >=4.13,
+        split >= 0.2,
+        -- pseudomacros >= 0.0.2,
+        filepath >= 1.4.0,
+        vector >= 0.12.3,
+        containers,
+        megaparsec >= 9.0,
+        primitive    ^>= 0.7,
+        parallel >= 3.2.2.0,
+        unordered-containers,
+        hashable,
+        pqueue,
+        mtl
+    hs-source-dirs:   app
+    default-language: Haskell2010
+    -- default-extensions: 
+    --     TemplateHaskell
+    ghc-options:
+        -haddock

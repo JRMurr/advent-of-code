@@ -1,0 +1,29 @@
+{
+    "nixEnvSelector.nixFile": "${workspaceRoot}/shell.nix",
+    "files.exclude": {
+        "_dayTemplate": true
+    },
+    "cSpell.words": [
+        "assocs",
+        "fmap",
+        "gcost",
+        "gscore",
+        "Hashable",
+        "hicol",
+        "hirow",
+        "Ints",
+        "locol",
+        "lorow",
+        "maxx",
+        "maxy",
+        "miny",
+        "Mults",
+        "Prio",
+        "Thruple",
+        "treeify",
+        "trimap",
+        "uncurry",
+        "unlines"
+    ],
+    "editor.formatOnSave": true
+}
