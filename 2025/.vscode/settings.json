@@ -1,0 +1,45 @@
+{
+  // "zig.buildFilePath": "${workspaceFolder}/zig/build.zig",
+  // "zig.zls.buildOnSaveStep": "check",
+  "[zig]": {
+    // Formatting with ZLS matches `zig fmt`.
+    // "editor.formatOnSave": false,
+
+    // "editor.inlayHints.enabled": "off",
+
+    // overwrite words when accepting completions
+    "editor.suggest.insertMode": "replace",
+    "editor.codeActionsOnSave": {
+      // Run code actions that currently supports adding and removing discards.
+      // "source.fixAll": "explicit",
+      // Run code actions that sorts @import declarations.
+      "source.organizeImports": "explicit"
+    }
+  },
+  "zig.zls.enabled": "on",
+  "zig.zls.additionalOptions": {
+    "zig.zls.enableBuildOnSave": true
+  },
+  "zig.buildOnSaveArgs": [
+    "--build-file",
+    "zig/build.zig",
+    "-Dskip-gen-days",
+    "check"
+  ],
+  "zig.testArgs": [
+    "test",
+    "--build-file",
+    "zig/build.zig",
+    "-Dskip-gen-days",
+    "--test-filter",
+    "${filter}",
+    "${path}"
+  ],
+  "zig.buildOnSaveProvider": "zls",
+  "zig.zls.debugLog": true,
+  "cSpell.words": ["mecha"],
+  "zig.path": "zig",
+  "zig.zls.path": "zls",
+  "zig.zls.trace.server": "verbose"
+  // "zig.zls.trace.server": "verbose"
+}
