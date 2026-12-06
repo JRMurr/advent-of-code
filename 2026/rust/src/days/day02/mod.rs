@@ -1,4 +1,3 @@
-use std::iter::Cycle;
 // "roygbv"
 // const WAYPOINTS: &str = "roygbv";
 const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
@@ -20,6 +19,14 @@ impl Waypoints {
     pub fn curr(&self) -> char {
         get_way_idx(self.idx)
     }
+
+    // pub fn prev(&mut self) -> char {
+    //     if self.idx == 0 {
+    //         self.idx = 6;
+    //     }
+    //     self.idx -= 1;
+    //     self.curr()
+    // }
 
     pub fn next(&mut self) -> char {
         self.idx += 1;
@@ -46,6 +53,12 @@ impl Machine {
         }
     }
 
+    pub fn re_org(&mut self) {
+        const ORDER: [char; 6] = ['r', 'v', 'b', 'g', 'y', 'o'];
+        self.program
+            .sort_by_key(|c| ORDER.iter().position(|o| o == c));
+    }
+
     pub fn run(&mut self) {
         for wanted in &self.program {
             loop {
@@ -66,8 +79,13 @@ pub fn part1(input: &str) -> usize {
     machine.pos
 }
 
-pub fn part2(_input: &str) -> usize {
-    0
+pub fn part2(input: &str) -> usize {
+    let mut machine = Machine::new(input);
+
+    machine.re_org();
+
+    machine.run();
+    machine.pos
 }
 
 #[cfg(test)]
@@ -88,6 +106,6 @@ mod tests {
     #[test]
     #[ignore]
     fn part2_example() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2("rybryb"), 32);
     }
 }
