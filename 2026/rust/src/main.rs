@@ -22,8 +22,10 @@ enum Part {
 #[derive(Parser)]
 struct Args {
     /// Day number, e.g. 1 or 01
+    #[arg(short, long)]
     day: u8,
 
+    #[arg(short, long)]
     part: Part,
 
     /// Use in.example instead of in
@@ -44,7 +46,10 @@ fn main() {
     let args = Args::parse();
 
     let Some(day) = days::get(args.day) else {
-        eprintln!("Unknown day {}. Run `just get {}` first.", args.day, args.day);
+        eprintln!(
+            "Unknown day {}. Run `just get {}` first.",
+            args.day, args.day
+        );
         std::process::exit(1);
     };
 

@@ -3,9 +3,9 @@
 default:
     @just --list
 
-# run a day's part, against in.example by default
-run day='01' part='1' useExample='true':
-    run-day {{day}} {{part}} {{ if useExample == "true" { "--example" } else { "" } }}
+# run a day, e.g. `just run --day 01 --part 1 --example`
+run *args:
+    run-day {{args}}
 
 # create day from template and download input
 get day='01':
