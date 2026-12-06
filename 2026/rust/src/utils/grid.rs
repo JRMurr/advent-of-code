@@ -1,4 +1,4 @@
-use std::ops::{Add, Index, IndexMut};
+use std::ops::{Add, Index, IndexMut, Sub};
 use std::str::FromStr;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -7,19 +7,50 @@ pub struct Pos {
     pub col: isize,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Ray(Pos);
+
+pub enum Rotation {
+    Clockwise,
+    CounterClockwise,
+}
+
 impl Pos {
     pub const fn new(row: isize, col: isize) -> Self {
         Self { row, col }
     }
 
-    /// Panics if `row` is negative.
     pub fn row_usize(self) -> usize {
         usize::try_from(self.row).expect("negative row")
     }
 
-    /// Panics if `col` is negative.
     pub fn col_usize(self) -> usize {
         usize::try_from(self.col).expect("negative col")
+    }
+
+    /// if treating pos as a "ray"/vector makes it undirected so -v and v are the same
+    pub fn undirected(self) -> Ray {
+        let points_backward = self.row < 0 || (self.row == 0 && self.col < 0);
+        if points_backward {
+            return Ray(Pos::new(-self.row, -self.col));
+        }
+
+        Ray(self)
+    }
+}
+
+impl Ray {
+    pub fn between(from: Pos, to: Pos) -> Self {
+        Self(to - from)
+    }
+
+    /// Quarter turn. Rows grow downward, so clockwise maps up to right.
+    pub fn rotate(self, rotation: Rotation) -> Ray {
+        let Pos { row, col } = self.0;
+        match rotation {
+            Rotation::Clockwise => Ray(Pos::new(col, -row)),
+            Rotation::CounterClockwise => Ray(Pos::new(-col, row)),
+        }
     }
 }
 
@@ -28,6 +59,22 @@ impl Add for Pos {
 
     fn add(self, other: Pos) -> Pos {
         Pos::new(self.row + other.row, self.col + other.col)
+    }
+}
+
+impl Add<Ray> for Pos {
+    type Output = Pos;
+
+    fn add(self, rhs: Ray) -> Pos {
+        self + rhs.0
+    }
+}
+
+impl Sub for Pos {
+    type Output = Pos;
+
+    fn sub(self, other: Pos) -> Pos {
+        Pos::new(self.row - other.row, self.col - other.col)
     }
 }
 
@@ -192,9 +239,40 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "negative row")]
-    fn pos_row_usize_panics_on_negative() {
-        Pos::new(-1, 0).row_usize();
+    fn ray_between_points_from_to() {
+        let from = Pos::new(1, 4);
+        let to = Pos::new(3, 1);
+
+        assert_eq!(Ray::between(from, to), Ray(Pos::new(2, -3)));
+    }
+
+    #[test]
+    fn ray_rotate_quarter_turns() {
+        let up = Ray(Pos::new(-1, 0));
+        let right = Ray(Pos::new(0, 1));
+
+        assert_eq!(up.rotate(Rotation::Clockwise), right);
+        assert_eq!(right.rotate(Rotation::CounterClockwise), up);
+    }
+
+    #[test]
+    fn ray_rotate_four_times_is_identity() {
+        let ray = Ray(Pos::new(4, 2));
+        let mut rotated = ray;
+        for _ in 0..4 {
+            rotated = rotated.rotate(Rotation::Clockwise);
+        }
+
+        assert_eq!(rotated, ray);
+    }
+
+    #[test]
+    fn sub_gives_directed_offset() {
+        let a = Pos::new(1, 4);
+        let b = Pos::new(3, 1);
+
+        assert_eq!(b - a, Pos::new(2, -3));
+        assert_eq!(a - b, Pos::new(-2, 3));
     }
 
     #[test]

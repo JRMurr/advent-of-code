@@ -1,4 +1,4 @@
-use crate::utils::grid::{Grid, Pos};
+use crate::utils::grid::{Grid, Pos, Ray, Rotation};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tile {
@@ -30,7 +30,7 @@ fn get_square_cords(offset: Pos, size: usize) -> SquareCords {
     ]
 }
 
-fn square_exists(grid: &Grid<Tile>, coords: &SquareCords) -> bool {
+fn coords_exist(grid: &Grid<Tile>, coords: &SquareCords) -> bool {
     coords.iter().all(|p| grid.get(*p) == Some(&Tile::Tree))
 }
 
@@ -44,7 +44,7 @@ fn num_top_left(grid: &Grid<Tile>, pos: Pos) -> usize {
     (1..max_size)
         .filter(|size| {
             let coords = get_square_cords(pos, *size);
-            square_exists(grid, &coords)
+            coords_exist(grid, &coords)
         })
         .count()
 }
@@ -60,13 +60,53 @@ pub fn part1(input: &str) -> usize {
     trees.iter().fold(0, |acc, p| acc + num_top_left(&grid, *p))
 }
 
-pub fn part2(_input: &str) -> usize {
-    0
+fn is_square_top(grid: &Grid<Tile>, [a, b]: [Pos; 2]) -> bool {
+    let ray = Ray::between(a, b);
+
+    let rotated = ray.rotate(Rotation::Clockwise);
+
+    let c = a + rotated;
+    let d = b + rotated;
+
+    coords_exist(grid, &[a, b, c, d])
+}
+
+pub fn part2(input: &str) -> usize {
+    use itertools::Itertools;
+    let grid: Grid<Tile> = input.parse().unwrap();
+    let trees: Vec<_> = grid
+        .iter()
+        .filter_map(|(p, tile)| (*tile == Tile::Tree).then_some(p))
+        .collect();
+
+    // let by_vector = trees
+    //     .iter()
+    //     .array_combinations()
+    //     .into_group_map_by(|[a, b]| (**b - **a).undirected());
+
+    // for [a, b] in trees.into_iter().array_combinations() {
+    //     let ray = Ray::between(a, b);
+
+    //     let rotated = ray.rotate(Rotation::Clockwise);
+
+    //     let c = a + rotated;
+    //     let d = b + rotated;
+    // }
+
+    // trees.iter().fold(0, |acc, p| acc + num_top_left(&grid, *p))
+
+    trees
+        .into_iter()
+        .array_combinations()
+        .filter(|pair| is_square_top(&grid, *pair))
+        .count()
+        / 2
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use indoc::indoc;
 
     const EXAMPLE: &str = include_str!("in.example");
 
@@ -80,6 +120,14 @@ mod tests {
     #[test]
     #[ignore]
     fn part2_example() {
-        assert_eq!(part2(EXAMPLE), 0);
+        const SAMPLE: &str = indoc! {"
+            ..#..
+            .....
+            #...#
+            .....
+            ..#..
+        "};
+
+        assert_eq!(part2(SAMPLE), 1);
     }
 }
