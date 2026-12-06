@@ -11,6 +11,16 @@ impl Pos {
     pub const fn new(row: isize, col: isize) -> Self {
         Self { row, col }
     }
+
+    /// Panics if `row` is negative.
+    pub fn row_usize(self) -> usize {
+        usize::try_from(self.row).expect("negative row")
+    }
+
+    /// Panics if `col` is negative.
+    pub fn col_usize(self) -> usize {
+        usize::try_from(self.col).expect("negative col")
+    }
 }
 
 impl Add for Pos {
@@ -172,6 +182,19 @@ mod tests {
 
         assert_eq!((grid.width(), grid.height()), (2, 3));
         assert_eq!(grid[Pos::new(2, 1)], b'f');
+    }
+
+    #[test]
+    fn pos_usize_helpers() {
+        let pos = Pos::new(2, 5);
+
+        assert_eq!((pos.row_usize(), pos.col_usize()), (2, 5));
+    }
+
+    #[test]
+    #[should_panic(expected = "negative row")]
+    fn pos_row_usize_panics_on_negative() {
+        Pos::new(-1, 0).row_usize();
     }
 
     #[test]
