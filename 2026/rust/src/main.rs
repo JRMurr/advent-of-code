@@ -2,6 +2,9 @@ use std::{fs, path::PathBuf};
 
 use clap::{Parser, ValueEnum};
 
+#[allow(dead_code)]
+mod utils;
+
 mod days {
     include!(concat!(env!("OUT_DIR"), "/days.rs"));
 }
