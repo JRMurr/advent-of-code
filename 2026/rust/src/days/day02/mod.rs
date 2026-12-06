@@ -1,12 +1,37 @@
 use std::iter::Cycle;
+// "roygbv"
+// const WAYPOINTS: &str = "roygbv";
+const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
-const WAYPOINTS: &str = "roygbv";
+fn get_way_idx(idx: usize) -> char {
+    WAYPOINTS[idx % 6]
+}
+
+#[derive(Debug)]
+struct Waypoints {
+    idx: usize,
+}
+
+impl Waypoints {
+    pub fn new() -> Self {
+        Self { idx: 0 }
+    }
+
+    pub fn curr(&self) -> char {
+        get_way_idx(self.idx)
+    }
+
+    pub fn next(&mut self) -> char {
+        self.idx += 1;
+        self.curr()
+    }
+}
 
 #[derive(Debug)]
 struct Machine {
     program: Vec<char>,
 
-    waypoints: Cycle<std::str::Chars<'static>>,
+    waypoints: Waypoints,
     // pc: usize,
     pos: usize,
 }
@@ -16,21 +41,16 @@ impl Machine {
         let line = input.lines().next().unwrap();
         Self {
             program: line.chars().collect(),
-            waypoints: WAYPOINTS.chars().cycle(),
+            waypoints: Waypoints::new(),
             pos: 0,
         }
     }
 
-    // pub fn step(&mut self) -> char {}
-
     pub fn run(&mut self) {
-        // start on red
-        self.waypoints.next();
-
         for wanted in &self.program {
             loop {
                 self.pos += 1;
-                let next = self.waypoints.next().unwrap();
+                let next = self.waypoints.next();
                 if next == *wanted {
                     break;
                 }
