@@ -56,6 +56,17 @@ impl Button {
             Button::Backspace => screen / 10,
         }
     }
+
+    // p2 caps at 4 digit display
+    pub fn eval_capped(&self, screen: usize) -> usize {
+        let maybe = self.eval(screen);
+
+        if maybe > 9999 {
+            return screen;
+        }
+
+        maybe
+    }
 }
 
 fn digit(input: &mut &str) -> ModalResult<u8> {
@@ -81,16 +92,6 @@ fn buttons(input: &mut &str) -> ModalResult<Vec<Button>> {
 
 fn line(input: &mut &str) -> ModalResult<Vec<Button>> {
     terminated(buttons, alt((line_ending, eof))).parse_next(input)
-}
-
-fn press_buttons(buttons: Vec<Button>) -> usize {
-    let mut screen = 0;
-
-    for button in buttons {
-        screen = button.eval(screen);
-    }
-
-    return screen;
 }
 
 pub fn part1(input: &str) -> usize {
@@ -122,8 +123,29 @@ pub fn part1(input: &str) -> usize {
     seen.iter().sum()
 }
 
-pub fn part2(_input: &str) -> usize {
-    0
+pub fn part2(input: &str) -> usize {
+    let buttons = line.parse(input).unwrap();
+
+    let mut seen: HashSet<usize> = HashSet::new();
+    let mut frontier = vec![0];
+    seen.insert(0);
+
+    while !frontier.is_empty() {
+        let mut next = Vec::new();
+
+        for num in dbg!(&frontier) {
+            for button in &buttons {
+                let value = button.eval_capped(*num);
+                if seen.insert(value) {
+                    next.push(value);
+                }
+            }
+        }
+
+        frontier = next;
+    }
+
+    seen.iter().sum()
 }
 
 #[cfg(test)]
@@ -149,5 +171,20 @@ mod tests {
     #[ignore]
     fn replace() {
         assert_eq!(replace_digit(12315, 1, 7), 72375);
+    }
+
+    #[test]
+    #[ignore]
+    fn test_oct() {
+        assert_eq!(oct(9), 11);
+        assert_eq!(oct(11), 13);
+        assert_eq!(oct(9 * 9), 121);
+    }
+
+    #[test]
+    #[ignore]
+    fn capped_eval() {
+        assert_eq!(Button::Mul(2).eval_capped(4096), 8192);
+        assert_eq!(Button::Mul(2).eval_capped(8192), 8192);
     }
 }
