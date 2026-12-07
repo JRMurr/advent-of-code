@@ -44,6 +44,10 @@ impl Pos {
 }
 
 impl Ray {
+    pub fn from_pos(from: Pos) -> Self {
+        Self(from)
+    }
+
     pub fn between(from: Pos, to: Pos) -> Self {
         Self(to - from)
     }
