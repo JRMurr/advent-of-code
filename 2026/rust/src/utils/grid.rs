@@ -37,6 +37,10 @@ impl Pos {
 
         Ray(self)
     }
+
+    pub fn manhattan(self, other: Pos) -> isize {
+        (self.row - other.row).abs() + (self.col - other.col).abs()
+    }
 }
 
 impl Ray {
