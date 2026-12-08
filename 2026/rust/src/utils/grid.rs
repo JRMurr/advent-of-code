@@ -1,13 +1,13 @@
 use std::ops::{Add, Index, IndexMut, Sub};
 use std::str::FromStr;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Pos {
     pub row: isize,
     pub col: isize,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Ray(Pos);
 
 pub enum Rotation {
@@ -40,6 +40,10 @@ impl Pos {
 
     pub fn manhattan(self, other: Pos) -> isize {
         (self.row - other.row).abs() + (self.col - other.col).abs()
+    }
+
+    pub fn xy(self) -> String {
+        format!("{},{}", self.col, self.row)
     }
 }
 
