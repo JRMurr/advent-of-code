@@ -6,6 +6,8 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Not following nixpkgs keeps iets cache hits.
+    nargs.url = "github:JRMurr/nargs";
   };
 
   outputs =
@@ -28,8 +30,11 @@
           ];
         };
 
-        runDay = pkgs.callPackage ./runDay.nix { };
-        initDay = pkgs.callPackage ./initDay.nix { };
+        dev = inputs.nargs.lib.mkCli pkgs {
+          name = "dev";
+          # Relative to the git root, which nargs uses as project root.
+          file = "2026/commands.nix";
+        };
       in
       {
         formatter = pkgs.nixfmt-rfc-style;
@@ -37,13 +42,10 @@
           default = pkgs.mkShell {
             buildInputs = [
               rustToolchain
-
-              runDay
-              initDay
-
               pkgs.aoc-cli
-              pkgs.just
             ];
+            # In `packages` so its completions land on XDG_DATA_DIRS.
+            packages = [ dev ];
           };
         };
       }

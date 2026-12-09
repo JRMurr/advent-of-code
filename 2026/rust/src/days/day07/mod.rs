@@ -164,7 +164,7 @@ mod tests {
     #[ignore]
     fn part1_example() {
         assert_eq!(
-            get_id(EXAMPLE),
+            get_id(EXAMPLE, Id("SHOVEL")),
             Pos {
                 col: 10185,
                 row: 13797
